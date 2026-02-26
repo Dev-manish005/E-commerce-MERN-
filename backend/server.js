@@ -33,6 +33,10 @@ app.get('/api/health', (req, res) => {
   res.json({ message: 'API is running...' });
 });
 
+app.get("/api/test", (req, res) => {
+  res.json({ message: "Backend Connected Successfully 🚀" });
+});
+
 // Error handling
 app.use(notFound);
 app.use(errorHandler);
