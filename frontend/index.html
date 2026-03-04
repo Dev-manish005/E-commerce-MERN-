@@ -271,8 +271,8 @@ input,textarea,select{font-family:inherit;}
 .filter-title{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
 .filter-title i{color:var(--text3);cursor:pointer;font-size:12px;}
 .price-range{display:flex;flex-direction:column;gap:12px;}
-.price-inputs{display:flex;gap:8px;}
-.price-input{flex:1;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;}
+.price-inputs{display:flex;gap:8px;width:100%;}
+.price-input{flex:1;min-width:0;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;}
 .price-input:focus{border-color:var(--primary);}
 .range-slider{width:100%;accent-color:var(--primary);}
 .color-swatches{display:flex;flex-wrap:wrap;gap:8px;}
@@ -562,6 +562,14 @@ input,textarea,select{font-family:inherit;}
 
 /* ─── LOGGED IN NAV STATE ─── */
 .nav-user-name{font-size:13px;font-weight:600;color:var(--text);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* ─── FORGOT PASSWORD ─── */
+.fp-step{display:none;}
+.fp-step.active{display:block;}
+.fp-success-icon{width:72px;height:72px;background:linear-gradient(135deg,#22C55E,#16A34A);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;color:#fff;animation:successPop 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+.fp-otp-inputs{display:flex;gap:10px;justify-content:center;margin:20px 0;}
+.fp-otp-inputs input{width:48px;height:52px;border:2px solid var(--border);border-radius:10px;font-size:22px;font-weight:700;text-align:center;outline:none;transition:border-color var(--transition);}
+.fp-otp-inputs input:focus{border-color:var(--primary);}
+.fp-hint{font-size:12px;color:var(--text3);margin-top:4px;text-align:center;}
 </style>
 </head>
 <body>
@@ -1032,7 +1040,7 @@ input,textarea,select{font-family:inherit;}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;"><input type="checkbox">Remember me</label>
-          <a style="font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;">Forgot password?</a>
+          <a style="font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;" onclick="showPage('forgot');fpGoStep(1)">Forgot password?</a>
         </div>
         <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleLogin()"><i class="fa-solid fa-right-to-bracket"></i>Sign In</button>
       </div>
@@ -1077,6 +1085,80 @@ input,textarea,select{font-family:inherit;}
         <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleRegister()"><i class="fa-solid fa-user-plus"></i>Create Account</button>
       </div>
       <div class="auth-link" style="margin-top:20px;">Already have an account? <a onclick="showPage('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FORGOT PASSWORD PAGE ─── -->
+<div class="page" id="page-forgot">
+  <div class="auth-page">
+    <div class="auth-box">
+      <div class="auth-logo">Carto<span>pia</span></div>
+
+      <!-- Step 1: Enter Email -->
+      <div class="fp-step active" id="fp-step1">
+        <div class="auth-subtitle">Enter your registered email and we'll send a reset code.</div>
+        <div class="auth-form">
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-icon">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" class="form-input" id="fpEmail" placeholder="john@example.com">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="fpSendCode()"><i class="fa-solid fa-paper-plane"></i>Send Reset Code</button>
+        </div>
+        <div class="auth-link" style="margin-top:20px;"><a onclick="showPage('login')" style="color:var(--primary);font-weight:600;cursor:pointer;"><i class="fa-solid fa-arrow-left" style="margin-right:4px;"></i>Back to Login</a></div>
+      </div>
+
+      <!-- Step 2: Enter OTP -->
+      <div class="fp-step" id="fp-step2">
+        <div class="auth-subtitle">Enter the 6-digit code sent to <strong id="fpEmailDisplay"></strong></div>
+        <div class="fp-otp-inputs">
+          <input type="text" maxlength="1" id="otp0" oninput="fpOtpNext(this,0)" onkeydown="fpOtpBack(event,0)">
+          <input type="text" maxlength="1" id="otp1" oninput="fpOtpNext(this,1)" onkeydown="fpOtpBack(event,1)">
+          <input type="text" maxlength="1" id="otp2" oninput="fpOtpNext(this,2)" onkeydown="fpOtpBack(event,2)">
+          <input type="text" maxlength="1" id="otp3" oninput="fpOtpNext(this,3)" onkeydown="fpOtpBack(event,3)">
+          <input type="text" maxlength="1" id="otp4" oninput="fpOtpNext(this,4)" onkeydown="fpOtpBack(event,4)">
+          <input type="text" maxlength="1" id="otp5" oninput="fpOtpNext(this,5)" onkeydown="fpOtpBack(event,5)">
+        </div>
+        <div class="fp-hint" id="fpOtpHint"></div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="fpVerifyOtp()"><i class="fa-solid fa-shield-halved"></i>Verify Code</button>
+        </div>
+        <div class="fp-hint" style="margin-top:12px;">Didn't receive it? <a style="color:var(--primary);cursor:pointer;font-weight:600;" onclick="fpSendCode(true)">Resend</a></div>
+      </div>
+
+      <!-- Step 3: New Password -->
+      <div class="fp-step" id="fp-step3">
+        <div class="auth-subtitle">Create a new strong password for your account.</div>
+        <div class="auth-form">
+          <div class="form-group">
+            <label>New Password</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" class="form-input" id="fpNewPass" placeholder="Min. 8 characters">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" class="form-input" id="fpConfirmPass" placeholder="Repeat password">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="fpResetPassword()"><i class="fa-solid fa-key"></i>Reset Password</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div class="fp-step" id="fp-step4" style="text-align:center;padding:20px 0;">
+        <div class="fp-success-icon"><i class="fa-solid fa-check"></i></div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;margin-bottom:8px;">Password Reset!</h3>
+        <p style="color:var(--text2);margin-bottom:24px;">Your password has been updated successfully. You can now log in with your new password.</p>
+        <button class="btn btn-primary" style="justify-content:center;" onclick="showPage('login')"><i class="fa-solid fa-right-to-bracket"></i>Go to Login</button>
+      </div>
+
     </div>
   </div>
 </div>
@@ -2492,6 +2574,84 @@ function renderLineChart(myOrders,myProductIds){
       }
     }
   });
+}
+
+// ─── FORGOT PASSWORD ─────────────────────────────────────────────
+let fpOtpCode = '';
+let fpTargetEmail = '';
+
+function fpGoStep(n) {
+  document.querySelectorAll('.fp-step').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('fp-step' + n);
+  if (el) el.classList.add('active');
+}
+
+function fpSendCode(resend) {
+  const email = document.getElementById('fpEmail').value.trim();
+  if (!resend && !email) { showToast('Please enter your email address.'); return; }
+  const targetEmail = resend ? fpTargetEmail : email;
+
+  // Check if email exists in registered users
+  const users = JSON.parse(localStorage.getItem('cartopia_users') || '[]');
+  const userExists = users.find(u => u.email === targetEmail);
+  if (!userExists) { showToast('No account found with this email.'); return; }
+
+  fpTargetEmail = targetEmail;
+  // Generate 6-digit OTP and store it
+  fpOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+  localStorage.setItem('cartopia_otp_' + targetEmail, fpOtpCode);
+
+  // Show the OTP in a toast (simulating email delivery)
+  document.getElementById('fpEmailDisplay').textContent = targetEmail;
+  fpGoStep(2);
+  // Clear OTP inputs
+  for (let i = 0; i < 6; i++) { const el = document.getElementById('otp' + i); if (el) el.value = ''; }
+  document.getElementById('otp0').focus();
+  document.getElementById('fpOtpHint').textContent = '';
+  // Simulate "email sent" — show OTP in toast for demo
+  showToast('Code sent! Demo OTP: ' + fpOtpCode);
+}
+
+function fpOtpNext(input, idx) {
+  input.value = input.value.replace(/\D/g, '');
+  if (input.value && idx < 5) document.getElementById('otp' + (idx + 1)).focus();
+}
+
+function fpOtpBack(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) document.getElementById('otp' + (idx - 1)).focus();
+}
+
+function fpVerifyOtp() {
+  let entered = '';
+  for (let i = 0; i < 6; i++) entered += (document.getElementById('otp' + i).value || '');
+  if (entered.length < 6) { document.getElementById('fpOtpHint').textContent = 'Please enter all 6 digits.'; return; }
+
+  const stored = localStorage.getItem('cartopia_otp_' + fpTargetEmail);
+  if (entered === stored) {
+    localStorage.removeItem('cartopia_otp_' + fpTargetEmail);
+    fpGoStep(3);
+    document.getElementById('fpNewPass').value = '';
+    document.getElementById('fpConfirmPass').value = '';
+  } else {
+    document.getElementById('fpOtpHint').textContent = 'Incorrect code. Please try again.';
+    document.getElementById('fpOtpHint').style.color = 'var(--primary)';
+  }
+}
+
+function fpResetPassword() {
+  const newPass = document.getElementById('fpNewPass').value;
+  const confirmPass = document.getElementById('fpConfirmPass').value;
+  if (newPass.length < 8) { showToast('Password must be at least 8 characters.'); return; }
+  if (newPass !== confirmPass) { showToast('Passwords do not match.'); return; }
+
+  // Update password in localStorage
+  let users = JSON.parse(localStorage.getItem('cartopia_users') || '[]');
+  const idx = users.findIndex(u => u.email === fpTargetEmail);
+  if (idx !== -1) {
+    users[idx].password = newPass;
+    localStorage.setItem('cartopia_users', JSON.stringify(users));
+  }
+  fpGoStep(4);
 }
 
 // ─── THEME + SPLASH INIT ─────────────────────────────────────────────
